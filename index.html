@@ -1,0 +1,968 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Quest Log — Own Your 24</title>
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=VT323&display=swap" rel="stylesheet">
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+:root{
+  --bg:#F5F3EE;--white:#FFFFFF;--black:#1A1A1A;
+  --gray1:#E8E5DE;--gray2:#CCC9C0;--gray3:#999690;
+  --yellow:#F5C842;--yellow-d:#C49A1A;--yellow-bg:#FFFBE6;
+  --green:#2EA85A;--green-d:#1A6636;--green-bg:#E6F9EE;
+  --red:#E03A3A;--red-bg:#FDEAEA;
+  --blue:#2B6CB0;--blue-bg:#EBF4FF;
+  --purple:#6B35C7;--purple-bg:#F3EEFF;
+  --orange:#D4660A;--orange-bg:#FFF0E0;
+}
+html{background:var(--bg)}
+body{background:var(--bg);color:var(--black);font-family:'Press Start 2P',monospace;font-size:8px;min-height:100vh;line-height:1.6}
+.vt{font-family:'VT323',monospace;font-size:20px;line-height:1.3}
+.vt.lg{font-size:26px}
+.vt.xl{font-size:32px}
+
+/* PIXEL PRIMITIVES */
+.px-border{border:3px solid var(--black)}
+.px-shadow{box-shadow:4px 4px 0 var(--black)}
+.px-shadow-sm{box-shadow:2px 2px 0 var(--black)}
+.px-card{background:var(--white);border:3px solid var(--black);box-shadow:4px 4px 0 var(--black);padding:16px}
+.px-btn{
+  border:3px solid var(--black);background:var(--yellow);color:var(--black);
+  font-family:'Press Start 2P',monospace;font-size:8px;padding:10px 16px;
+  cursor:pointer;box-shadow:3px 3px 0 var(--black);
+  transition:transform .08s,box-shadow .08s;
+  display:inline-flex;align-items:center;gap:6px;line-height:1.4;
+  text-decoration:none;
+}
+.px-btn:hover{transform:translate(1px,1px);box-shadow:2px 2px 0 var(--black)}
+.px-btn:active{transform:translate(3px,3px);box-shadow:none}
+.px-btn.w{background:var(--white)}
+.px-btn.g{background:var(--green);color:#fff}
+.px-btn.r{background:var(--red);color:#fff}
+.px-btn.b{background:var(--blue);color:#fff}
+.px-btn.p{background:var(--purple);color:#fff}
+.px-btn.gray{background:var(--gray1)}
+.px-btn.sm{font-size:7px;padding:6px 10px;box-shadow:2px 2px 0 var(--black)}
+.px-btn.lg{font-size:10px;padding:14px 24px}
+.px-btn.full{width:100%;justify-content:center}
+.px-input{
+  border:3px solid var(--black);background:var(--white);
+  font-family:'Press Start 2P',monospace;font-size:8px;
+  padding:10px 12px;color:var(--black);outline:none;width:100%;
+  box-shadow:inset 2px 2px 0 var(--gray2);line-height:1.4
+}
+.px-input:focus{background:#FFFEF5;border-color:var(--yellow-d)}
+.px-input.vt-input{font-family:'VT323',monospace;font-size:18px}
+select.px-input{cursor:pointer}
+textarea.px-input{resize:none}
+.px-tag{display:inline-block;background:var(--black);color:#fff;font-family:'Press Start 2P',monospace;font-size:7px;padding:4px 10px}
+.px-badge{display:inline-block;border:2px solid var(--black);font-family:'Press Start 2P',monospace;font-size:7px;padding:3px 8px;box-shadow:2px 2px 0 var(--black)}
+
+/* LAYOUT */
+.app{max-width:680px;margin:0 auto;background:var(--bg);min-height:100vh}
+.page{display:none}
+.page.active{display:block}
+
+/* LOGIN */
+#pg-login{
+  min-height:100vh;display:flex;align-items:center;
+  justify-content:center;padding:40px 20px;background:var(--bg)
+}
+.login-box{width:100%;max-width:380px}
+.login-logo{text-align:center;margin-bottom:28px}
+.logo-star{font-size:40px;display:block;margin-bottom:12px;animation:spin-star 4s steps(8) infinite}
+@keyframes spin-star{from{transform:rotate(0)}to{transform:rotate(360deg)}}
+.logo-title{font-family:'Press Start 2P',monospace;font-size:16px;line-height:2;color:var(--black)}
+.logo-sub{font-family:'VT323',monospace;font-size:20px;color:var(--gray3);margin-top:4px}
+.login-tabs{display:flex;border:3px solid var(--black);margin-bottom:0;background:var(--gray1)}
+.login-tab{flex:1;padding:10px;text-align:center;cursor:pointer;font-size:8px;border-right:3px solid var(--black);transition:background .1s}
+.login-tab:last-child{border-right:none}
+.login-tab.active{background:var(--yellow)}
+.login-form{border:3px solid var(--black);border-top:none;background:var(--white);padding:20px;box-shadow:4px 4px 0 var(--black)}
+.form-row{margin-bottom:14px}
+.form-label{font-size:7px;color:var(--gray3);margin-bottom:6px;display:block}
+#login-msg{text-align:center;font-size:7px;margin-top:10px;color:var(--red);min-height:16px}
+
+/* TOPBAR */
+#topbar{background:var(--black);padding:10px 16px;display:flex;align-items:center;justify-content:space-between;gap:12px}
+.player-info{display:flex;align-items:center;gap:10px}
+.player-avatar{width:36px;height:36px;background:var(--yellow);border:2px solid var(--gray3);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0}
+.player-name{font-size:8px;color:#fff;margin-bottom:3px}
+.player-hearts{display:flex;gap:2px}
+.heart{font-size:13px;line-height:1}
+.heart.full{color:var(--red)}
+.heart.empty{color:var(--gray3)}
+.topbar-right{text-align:right;flex-shrink:0}
+.topbar-date{font-family:'VT323',monospace;font-size:18px;color:var(--yellow)}
+.topbar-xp{font-size:7px;color:var(--gray3);margin-top:2px}
+
+/* STAT BARS */
+#statbars{background:var(--white);border-bottom:3px solid var(--black);padding:10px 16px;display:flex;flex-direction:column;gap:6px}
+.bar-row{display:flex;align-items:center;gap:8px}
+.bar-label{font-size:7px;color:var(--gray3);width:24px;flex-shrink:0}
+.bar-track{flex:1;border:2px solid var(--black);background:var(--gray1);height:16px;position:relative;overflow:hidden}
+.bar-fill{height:100%;transition:width .5s steps(20);position:relative}
+.bar-fill::after{content:'';position:absolute;top:0;left:0;right:0;height:5px;background:rgba(255,255,255,.35)}
+.bar-fill.hp{background:var(--green)}
+.bar-fill.hp.warn{background:var(--yellow)}
+.bar-fill.hp.crit{background:var(--red)}
+.bar-fill.xp{background:var(--blue)}
+.bar-segs{position:absolute;top:0;left:0;right:0;bottom:0;display:flex;pointer-events:none}
+.bar-seg{flex:1;border-right:1px solid rgba(0,0,0,.12)}
+.bar-val{font-size:7px;min-width:36px;text-align:right;flex-shrink:0}
+
+/* TABBAR */
+#tabbar{display:flex;border-bottom:3px solid var(--black);background:var(--gray1)}
+.tab{flex:1;text-align:center;padding:10px 2px;font-size:7px;cursor:pointer;border-right:3px solid var(--black);color:var(--gray3);transition:background .1s;background:none;border-top:none;border-bottom:none;font-family:'Press Start 2P',monospace}
+.tab:last-child{border-right:none}
+.tab.active{background:var(--yellow);color:var(--black)}
+.tab:hover:not(.active){background:var(--gray2);color:var(--black)}
+
+/* MAIN CONTENT */
+#main-content{padding:16px}
+
+/* NOTIF */
+#notif-area{padding:0 16px}
+.notif{border:3px solid var(--black);background:var(--yellow);padding:10px 14px;margin-top:10px;box-shadow:3px 3px 0 var(--black);animation:pop-in .25s steps(4) both;font-size:8px}
+@keyframes pop-in{from{transform:scale(.85) translateY(-6px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+
+/* CHAT BUBBLE */
+.chat-wrap{margin-bottom:20px}
+.chat-row{display:flex;gap:12px;align-items:flex-start}
+.chat-row.right{flex-direction:row-reverse}
+.chat-avatar{width:40px;height:40px;border:3px solid var(--black);display:flex;align-items:center;justify-content:center;font-size:20px;flex-shrink:0;box-shadow:2px 2px 0 var(--black)}
+.chat-avatar.npc{background:var(--yellow)}
+.chat-avatar.me{background:var(--blue-bg)}
+.chat-body{}
+.chat-meta{font-size:7px;color:var(--gray3);margin-bottom:5px}
+.bubble{border:3px solid var(--black);background:var(--white);padding:12px 14px;box-shadow:3px 3px 0 var(--black);position:relative;max-width:420px}
+.bubble.npc{background:var(--yellow-bg)}
+.bubble.npc::before{content:'';position:absolute;bottom:-13px;left:16px;width:10px;height:10px;background:var(--yellow-bg);border-right:3px solid var(--black);border-bottom:3px solid var(--black);transform:rotate(45deg)}
+.bubble.me{background:var(--blue-bg)}
+.bubble.me::before{content:'';position:absolute;bottom:-13px;right:16px;width:10px;height:10px;background:var(--blue-bg);border-right:3px solid var(--black);border-bottom:3px solid var(--black);transform:rotate(45deg)}
+.bubble-text{font-family:'VT323',monospace;font-size:18px;line-height:1.5}
+.dismiss-row{margin-top:10px;display:flex;justify-content:flex-end}
+
+/* HABITS */
+.habit-card{border:3px solid var(--black);background:var(--white);margin-bottom:10px;box-shadow:3px 3px 0 var(--black);transition:transform .08s,box-shadow .08s;cursor:pointer}
+.habit-card:hover{transform:translate(-1px,-1px);box-shadow:4px 4px 0 var(--black)}
+.habit-card.done{background:var(--green-bg);border-color:var(--green-d)}
+.habit-inner{padding:12px 14px;display:flex;align-items:center;gap:12px}
+.habit-check{width:26px;height:26px;border:3px solid var(--black);background:var(--white);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0}
+.habit-card.done .habit-check{background:var(--green);border-color:var(--green-d);color:#fff}
+.habit-details{flex:1;min-width:0}
+.habit-name{font-family:'VT323',monospace;font-size:22px;color:var(--black)}
+.habit-card.done .habit-name{color:var(--green-d)}
+.habit-sub{font-size:7px;color:var(--gray3);margin-top:2px}
+.week-dots{display:flex;gap:4px;margin-top:6px}
+.wd{width:13px;height:13px;border:2px solid var(--black);background:var(--white);flex-shrink:0}
+.wd.done{background:var(--green)}
+.wd.today{border-color:var(--yellow-d);border-width:3px}
+.wd.skipped{background:var(--gray2)}
+.habit-actions{display:flex;gap:6px;flex-shrink:0}
+
+/* ADD HABIT */
+.add-row{display:flex;gap:8px;margin-top:4px;margin-bottom:20px;flex-wrap:wrap}
+.add-row .px-input{flex:1;min-width:120px}
+.add-row select{width:auto}
+
+/* QUESTS */
+.quest-card{border:3px solid var(--black);background:var(--white);padding:14px 16px;margin-bottom:10px;box-shadow:3px 3px 0 var(--black)}
+.quest-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;gap:8px}
+.quest-name{font-family:'VT323',monospace;font-size:24px}
+.quest-status{font-size:7px;padding:3px 8px;border:2px solid var(--black)}
+.quest-status.ok{background:var(--green-bg);color:var(--green-d)}
+.quest-status.behind{background:var(--orange-bg);color:var(--orange)}
+.quest-meta{font-size:7px;color:var(--gray3);margin-bottom:6px}
+.quest-track{border:2px solid var(--black);background:var(--gray1);height:14px;overflow:hidden;margin-bottom:10px}
+.quest-fill{height:100%;background:var(--purple);transition:width .5s steps(12)}
+.quest-log-row{display:flex;gap:8px;align-items:center}
+
+/* JOURNAL */
+.journal-section{border:3px solid var(--black);background:var(--white);padding:16px;margin-bottom:12px;box-shadow:3px 3px 0 var(--black)}
+.journal-label{font-family:'VT323',monospace;font-size:22px;margin-bottom:10px}
+.past-entry{border:3px solid var(--black);background:var(--white);padding:14px;margin-bottom:10px;box-shadow:3px 3px 0 var(--black)}
+.entry-date{font-size:7px;color:var(--gray3);margin-bottom:10px}
+.entry-section{margin-bottom:10px}
+.entry-section:last-child{margin-bottom:0}
+.entry-head{font-size:7px;color:var(--gray3);margin-bottom:4px}
+.entry-body{font-family:'VT323',monospace;font-size:18px;line-height:1.5;color:var(--black)}
+
+/* STATS */
+.stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:16px}
+.stat-box{border:3px solid var(--black);background:var(--white);padding:12px 8px;text-align:center;box-shadow:3px 3px 0 var(--black)}
+.stat-num{font-family:'VT323',monospace;font-size:36px;line-height:1}
+.stat-lbl{font-size:6px;color:var(--gray3);margin-top:4px}
+
+/* WEEK CHART */
+.week-chart-wrap{border:3px solid var(--black);background:var(--white);padding:16px;box-shadow:3px 3px 0 var(--black)}
+.week-bars{display:flex;gap:6px;align-items:flex-end;height:80px;margin-bottom:6px}
+.week-bar{flex:1;border:2px solid var(--black);background:var(--gray1);box-shadow:2px 2px 0 var(--black);min-height:4px;transition:height .4s steps(8)}
+.week-bar.has{background:var(--green)}
+.week-bar.today{background:var(--yellow);border-color:var(--yellow-d)}
+.week-days{display:flex;gap:6px}
+.week-day{flex:1;text-align:center;font-size:6px;color:var(--gray3)}
+
+/* ACHIEVEMENTS */
+.ach-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-top:12px}
+.ach-box{border:3px solid var(--black);padding:12px 8px;text-align:center;box-shadow:3px 3px 0 var(--black)}
+.ach-box.locked{background:var(--gray1);opacity:.5}
+.ach-box.unlocked{background:var(--yellow-bg)}
+.ach-icon{font-size:24px;display:block;margin-bottom:6px}
+.ach-name{font-size:6px;line-height:1.6}
+
+/* RESCUE */
+.rescue-panel{border:3px solid var(--black);background:var(--red-bg);padding:16px;box-shadow:4px 4px 0 var(--black);margin-top:12px}
+.rescue-title{font-family:'VT323',monospace;font-size:26px;color:var(--red);margin-bottom:8px}
+.rescue-body{font-family:'VT323',monospace;font-size:18px;line-height:1.6;color:var(--black)}
+
+/* SCROLLBAR */
+::-webkit-scrollbar{width:8px}
+::-webkit-scrollbar-track{background:var(--gray1)}
+::-webkit-scrollbar-thumb{background:var(--black);border:1px solid var(--gray2)}
+
+/* ANIMATIONS */
+@keyframes blink{0%,100%{opacity:1}50%{opacity:0}}
+.blink{animation:blink 1s steps(1) infinite}
+@keyframes slide-in{from{transform:translateY(8px);opacity:0}to{transform:translateY(0);opacity:1}}
+.slide-in{animation:slide-in .2s steps(4) both}
+
+/* SECTION DIVIDER */
+.section-gap{margin-top:20px}
+</style>
+</head>
+<body>
+
+<div class="app" id="app">
+
+<!-- ═══════════════════════════════ LOGIN PAGE ═══════════════════════════════ -->
+<div id="pg-login" class="page active">
+  <div class="login-box">
+    <div class="login-logo">
+      <span class="logo-star">★</span>
+      <div class="logo-title">QUEST<br>LOG</div>
+      <div class="logo-sub">own your 24 hours.</div>
+    </div>
+    <div class="login-tabs">
+      <div class="login-tab active" onclick="setLoginTab('login',this)">LOGIN</div>
+      <div class="login-tab" onclick="setLoginTab('register',this)">NEW PLAYER</div>
+    </div>
+    <div class="login-form">
+      <div class="form-row">
+        <label class="form-label">PLAYER NAME</label>
+        <input class="px-input" id="inp-name" type="text" placeholder="enter your name..." autocomplete="username"/>
+      </div>
+      <div class="form-row">
+        <label class="form-label">PASSWORD</label>
+        <input class="px-input" id="inp-pass" type="password" placeholder="••••••••" autocomplete="current-password"/>
+      </div>
+      <button class="px-btn full lg" id="login-btn" onclick="doAuth()">▶ START</button>
+      <div id="login-msg"></div>
+    </div>
+  </div>
+</div>
+
+<!-- ═══════════════════════════════ GAME PAGE ═══════════════════════════════ -->
+<div id="pg-game" class="page">
+
+  <div id="topbar">
+    <div class="player-info">
+      <div class="player-avatar" id="topbar-avatar">☻</div>
+      <div>
+        <div class="player-name" id="topbar-name">PLAYER</div>
+        <div class="player-hearts" id="topbar-hearts"></div>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <div class="topbar-date" id="topbar-date"></div>
+      <div class="topbar-xp" id="topbar-xp">XP: 0</div>
+    </div>
+  </div>
+
+  <div id="statbars">
+    <div class="bar-row">
+      <div class="bar-label">HP</div>
+      <div class="bar-track">
+        <div class="bar-fill hp" id="hp-fill" style="width:100%">
+          <div class="bar-segs" id="hp-segs"></div>
+        </div>
+      </div>
+      <div class="bar-val" id="hp-val">10/10</div>
+    </div>
+    <div class="bar-row">
+      <div class="bar-label">XP</div>
+      <div class="bar-track">
+        <div class="bar-fill xp" id="xp-fill" style="width:0%"></div>
+      </div>
+      <div class="bar-val" id="xp-val">LV 1</div>
+    </div>
+  </div>
+
+  <div id="notif-area"></div>
+
+  <div id="tabbar">
+    <button class="tab active" onclick="switchTab('today',this)">TODAY</button>
+    <button class="tab" onclick="switchTab('quests',this)">QUESTS</button>
+    <button class="tab" onclick="switchTab('journal',this)">JOURNAL</button>
+    <button class="tab" onclick="switchTab('stats',this)">STATS</button>
+  </div>
+
+  <div id="main-content">
+
+    <!-- TODAY -->
+    <div id="tab-today" class="page active">
+      <div id="msg-area"></div>
+      <div id="motivation-area" style="margin-bottom:16px"></div>
+
+      <div class="px-tag">▸ DAILY MISSIONS</div>
+      <div style="height:12px"></div>
+      <div id="habit-list"></div>
+
+      <div class="add-row">
+        <input class="px-input" id="new-habit-name" placeholder="new mission..." style="flex:2"/>
+        <select class="px-input" id="new-habit-freq" style="width:auto">
+          <option value="daily">Daily</option>
+          <option value="5x">5x / week</option>
+          <option value="4x">4x / week</option>
+          <option value="3x">3x / week</option>
+          <option value="2x">2x / week</option>
+          <option value="weekly">Weekly</option>
+        </select>
+        <button class="px-btn sm" onclick="addHabit()">+ ADD</button>
+      </div>
+
+      <button class="px-btn r full" onclick="openRescue()" style="margin-bottom:8px">⚡ RESCUE THE DAY</button>
+      <div id="rescue-area"></div>
+    </div>
+
+    <!-- QUESTS -->
+    <div id="tab-quests" class="page">
+      <div class="px-tag">▸ MONTHLY QUESTS</div>
+      <div style="height:12px"></div>
+      <div id="quest-list"></div>
+
+      <div class="px-card section-gap">
+        <div style="font-size:7px;margin-bottom:12px;color:var(--gray3)">+ CREATE QUEST</div>
+        <div class="form-row"><input class="px-input" id="new-q-name" placeholder="quest name..."/></div>
+        <div style="display:flex;gap:8px;margin-bottom:12px">
+          <input class="px-input" id="new-q-target" type="number" placeholder="goal" style="width:90px"/>
+          <input class="px-input" id="new-q-unit" placeholder="unit (km, pages, hrs...)" style="flex:1"/>
+        </div>
+        <button class="px-btn g sm" onclick="addQuest()">▶ CREATE QUEST</button>
+      </div>
+    </div>
+
+    <!-- JOURNAL -->
+    <div id="tab-journal" class="page">
+      <div id="journal-tomorrow-msg"></div>
+
+      <div class="px-tag">▸ TODAY'S LOG</div>
+      <div style="height:12px"></div>
+
+      <div class="journal-section">
+        <div class="journal-label">♥ I'M GRATEFUL FOR...</div>
+        <textarea class="px-input vt-input" id="inp-gratitude" rows="3" placeholder="what was good today?"></textarea>
+      </div>
+
+      <div class="journal-section">
+        <div class="journal-label">✉ REMINDER TO TOMORROW-ME</div>
+        <textarea class="px-input vt-input" id="inp-reminder" rows="3" placeholder="what do you want tomorrow-you to hear?"></textarea>
+      </div>
+
+      <button class="px-btn g full" onclick="saveJournal()" style="margin-bottom:20px">▶ SAVE LOG  +50 XP</button>
+
+      <div id="past-logs"></div>
+    </div>
+
+    <!-- STATS -->
+    <div id="tab-stats" class="page">
+      <div class="px-tag">▸ PLAYER STATS</div>
+      <div style="height:12px"></div>
+      <div class="stat-grid" id="stat-grid"></div>
+
+      <div class="px-tag section-gap">▸ THIS WEEK</div>
+      <div style="height:12px"></div>
+      <div class="week-chart-wrap" id="week-chart"></div>
+
+      <div class="px-tag section-gap">▸ ACHIEVEMENTS</div>
+      <div class="ach-grid" id="ach-grid"></div>
+
+      <div style="margin-top:24px;text-align:center">
+        <button class="px-btn r sm" onclick="doLogout()">← LOG OUT</button>
+      </div>
+    </div>
+
+  </div>
+</div>
+
+</div>
+
+<script>
+// ═══════════════════════ CONSTANTS ═══════════════════════
+const DAYS_SHORT=['SUN','MON','TUE','WED','THU','FRI','SAT'];
+const MONTHS=['JAN','FEB','MAR','APR','MAY','JUN','JUL','AUG','SEP','OCT','NOV','DEC'];
+const NOW=new Date();
+const TODAY=dayKey(NOW);
+const DOW=NOW.getDay();
+
+const MOTIVATIONS=[
+  "You don't need a perfect day. Just a real one.",
+  "The gap between who you are and who you want to be — that's today.",
+  "Skip the habit. Never skip the intention.",
+  "Small days add up to a life. This is one of them.",
+  "What would future-you say about the choices you make right now?",
+  "Discipline is deciding in advance so you don't have to decide at all.",
+  "Progress isn't linear. But showing up is.",
+  "One more day. One more brick.",
+  "You've done harder things. You can do this one too.",
+  "The mission doesn't care how you feel. It just waits.",
+];
+
+const ACHIEVEMENTS=[
+  {id:'first_done',icon:'★',name:'FIRST BLOOD',desc:'Complete a mission',check:s=>s.totalDone>=1},
+  {id:'streak3',icon:'♦',name:'HAT TRICK',desc:'3-day streak',check:s=>s.streak>=3},
+  {id:'streak7',icon:'♛',name:'IRON WILL',desc:'7-day streak',check:s=>s.streak>=7},
+  {id:'journal3',icon:'♥',name:'HEART LOG',desc:'3 journal entries',check:s=>s.journalCount>=3},
+  {id:'xp500',icon:'●',name:'LEVEL UP',desc:'Reach 500 XP',check:s=>s.xp>=500},
+  {id:'quests2',icon:'◆',name:'QUEST LORD',desc:'Complete 2 quests',check:s=>s.questsDone>=2},
+];
+
+// ═══════════════════════ STATE ═══════════════════════
+let U=null; // username
+let S={}; // state object
+
+function freshState(){
+  return{
+    habits:[
+      {id:1,name:'Morning Run',freq:'4x',done:{}},
+      {id:2,name:'Read 20 Pages',freq:'daily',done:{}},
+      {id:3,name:'No Phone 1st Hour',freq:'daily',done:{}},
+      {id:4,name:'Workout',freq:'3x',done:{}},
+    ],
+    quests:[
+      {id:1,name:'Running',current:22,target:60,unit:'km'},
+      {id:2,name:'Reading',current:180,target:600,unit:'pages'},
+    ],
+    journals:{},
+    xp:120,
+    streak:2,
+    totalDone:0,
+    journalCount:0,
+    questsDone:0,
+    unlockedAch:[],
+    motivIdx:0,
+  };
+}
+
+// ═══════════════════════ STORAGE ═══════════════════════
+function ls(k){try{return localStorage.getItem(k)}catch{return null}}
+function lss(k,v){try{localStorage.setItem(k,v)}catch{}}
+function lsj(k){const v=ls(k);try{return v?JSON.parse(v):null}catch{return null}}
+function lssj(k,v){lss(k,JSON.stringify(v))}
+function uk(k){return 'ql_'+U+'_'+k}
+
+function loadState(){
+  S=lsj(uk('state'))||freshState();
+}
+function saveS(){
+  lssj(uk('state'),S);
+}
+
+// ═══════════════════════ HELPERS ═══════════════════════
+function dayKey(d){return `${d.getFullYear()}-${d.getMonth()}-${d.getDate()}`}
+function freqTarget(f){return{daily:7,'5x':5,'4x':4,'3x':3,'2x':2,weekly:1}[f]||7}
+function freqLabel(f){return{daily:'Every day','5x':'5× / week','4x':'4× / week','3x':'3× / week','2x':'2× / week',weekly:'Weekly'}[f]||f}
+
+function getWeekKeys(){
+  const keys=[];
+  for(let i=0;i<7;i++){
+    const d=new Date(NOW);
+    d.setDate(NOW.getDate()-DOW+i);
+    keys.push(dayKey(d));
+  }
+  return keys;
+}
+
+function el(id){return document.getElementById(id)}
+
+function showNotif(msg){
+  const area=el('notif-area');
+  const n=document.createElement('div');
+  n.className='notif';
+  n.innerHTML=`<span style="color:var(--yellow-d)">★</span> ${msg}`;
+  area.appendChild(n);
+  setTimeout(()=>{n.style.transition='opacity .4s';n.style.opacity='0';setTimeout(()=>n.remove(),400)},2600);
+}
+
+function addXP(amt,msg){
+  S.xp+=amt;
+  saveS();
+  renderBars();
+  renderStats();
+  checkAchievements();
+  if(msg) showNotif(msg);
+}
+
+// ═══════════════════════ AUTH ═══════════════════════
+let loginMode='login';
+function setLoginTab(mode,btn){
+  loginMode=mode;
+  document.querySelectorAll('.login-tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  el('login-btn').textContent=mode==='login'?'▶ START':'▶ CREATE PLAYER';
+  el('login-msg').textContent='';
+}
+function setLoginMsg(m,err=true){
+  el('login-msg').textContent=m;
+  el('login-msg').style.color=err?'var(--red)':'var(--green-d)';
+}
+
+function doAuth(){
+  const name=el('inp-name').value.trim();
+  const pass=el('inp-pass').value;
+  if(!name){setLoginMsg('ENTER YOUR NAME!');return}
+  if(!pass){setLoginMsg('ENTER A PASSWORD!');return}
+  const stored=ls('ql_pass_'+name.toLowerCase());
+  if(loginMode==='register'){
+    if(stored){setLoginMsg('NAME TAKEN — LOGIN INSTEAD!');return}
+    lss('ql_pass_'+name.toLowerCase(),pass);
+    setLoginMsg('PLAYER CREATED!',false);
+  } else {
+    if(stored&&stored!==pass){setLoginMsg('WRONG PASSWORD!');return}
+    if(!stored){lss('ql_pass_'+name.toLowerCase(),pass);}
+  }
+  U=name;
+  lss('ql_current_user',name);
+  loadState();
+  startGame();
+}
+
+function doLogout(){
+  lss('ql_current_user','');
+  U=null;S={};
+  showPage('pg-login');
+  el('inp-name').value='';
+  el('inp-pass').value='';
+  el('login-msg').textContent='';
+}
+
+el('inp-pass').addEventListener('keydown',e=>{if(e.key==='Enter')doAuth()});
+el('inp-name').addEventListener('keydown',e=>{if(e.key==='Enter')el('inp-pass').focus()});
+
+// ═══════════════════════ PAGES ═══════════════════════
+function showPage(id){
+  document.querySelectorAll('#app>.page').forEach(p=>p.classList.remove('active'));
+  el(id).classList.add('active');
+}
+
+function startGame(){
+  showPage('pg-game');
+  renderAll();
+  showYesterdayMessage();
+  showMotivation();
+}
+
+function switchTab(name,btn){
+  document.querySelectorAll('#tabbar .tab').forEach(t=>t.classList.remove('active'));
+  btn.classList.add('active');
+  document.querySelectorAll('#main-content>.page').forEach(p=>p.classList.remove('active'));
+  el('tab-'+name).classList.add('active');
+  if(name==='quests') renderQuests();
+  if(name==='journal'){renderPastLogs();renderJournalTomorrowMsg();}
+  if(name==='stats'){renderStats();renderWeek();renderAchievements();}
+}
+
+// ═══════════════════════ RENDER ALL ═══════════════════════
+function renderAll(){
+  const d=NOW;
+  el('topbar-name').textContent=U.toUpperCase();
+  el('topbar-date').textContent=`${DAYS_SHORT[DOW]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
+  renderBars();
+  renderHearts();
+  renderHabits();
+}
+
+// ═══════════════════════ BARS ═══════════════════════
+function getHP(){
+  const total=S.habits.length;
+  if(!total) return 10;
+  const done=S.habits.filter(h=>h.done&&h.done[TODAY]).length;
+  return Math.max(1,Math.round(2+(done/total)*8));
+}
+
+function renderBars(){
+  const hp=getHP();
+  const hpPct=Math.round((hp/10)*100);
+  const hpFill=el('hp-fill');
+  hpFill.style.width=hpPct+'%';
+  hpFill.className='bar-fill hp'+(hpPct<=30?' crit':hpPct<=60?' warn':'');
+  let segs='';for(let i=0;i<10;i++)segs+='<div class="bar-seg"></div>';
+  el('hp-segs').innerHTML=segs;
+  el('hp-val').textContent=`${hp}/10`;
+
+  const lv=Math.floor(S.xp/100)+1;
+  const xpPct=S.xp%100;
+  el('xp-fill').style.width=xpPct+'%';
+  el('xp-val').textContent=`LV ${lv}`;
+  el('topbar-xp').textContent=`XP: ${S.xp}`;
+}
+
+function renderHearts(){
+  const hp=getHP();
+  let h='';
+  for(let i=0;i<5;i++) h+=`<span class="heart ${i<Math.ceil(hp/2)?'full':'empty'}">${i<Math.ceil(hp/2)?'♥':'♡'}</span>`;
+  el('topbar-hearts').innerHTML=h;
+}
+
+// ═══════════════════════ HABITS ═══════════════════════
+function renderHabits(){
+  const list=el('habit-list');
+  list.innerHTML='';
+  const weekKeys=getWeekKeys();
+  S.habits.forEach(h=>{
+    const done=h.done&&h.done[TODAY];
+    const target=freqTarget(h.freq);
+    const weekDone=weekKeys.filter(k=>h.done&&h.done[k]).length;
+    const card=document.createElement('div');
+    card.className='habit-card slide-in'+(done?' done':'');
+    const dots=weekKeys.map((k,i)=>{
+      const d=h.done&&h.done[k];
+      const isToday=k===TODAY;
+      return `<div class="wd${d?' done':''}${isToday?' today':''}"></div>`;
+    }).join('');
+    card.innerHTML=`
+      <div class="habit-inner">
+        <div class="habit-check">${done?'✓':''}</div>
+        <div class="habit-details">
+          <div class="habit-name">${escHtml(h.name)}</div>
+          <div class="habit-sub">${freqLabel(h.freq)} · ${weekDone}/${target} this week</div>
+          <div class="week-dots">${dots}</div>
+        </div>
+        <div class="habit-actions">
+          <button class="px-btn sm gray" onclick="removeHabit(${h.id},event)" title="Remove">✕</button>
+        </div>
+      </div>`;
+    card.addEventListener('click',()=>toggleHabit(h.id));
+    list.appendChild(card);
+  });
+  renderHearts();
+  renderBars();
+}
+
+function toggleHabit(id){
+  const h=S.habits.find(x=>x.id===id);
+  if(!h) return;
+  if(!h.done) h.done={};
+  h.done[TODAY]=!h.done[TODAY];
+  if(h.done[TODAY]){
+    S.totalDone=(S.totalDone||0)+1;
+    addXP(20,'MISSION COMPLETE! +20 XP');
+  }
+  saveS();
+  renderHabits();
+  checkAchievements();
+}
+
+function removeHabit(id,e){
+  e.stopPropagation();
+  S.habits=S.habits.filter(x=>x.id!==id);
+  saveS();renderHabits();
+}
+
+function addHabit(){
+  const name=el('new-habit-name').value.trim();
+  const freq=el('new-habit-freq').value;
+  if(!name) return;
+  const id=Math.max(0,...S.habits.map(x=>x.id))+1;
+  S.habits.push({id,name,freq,done:{}});
+  el('new-habit-name').value='';
+  saveS();renderHabits();
+  showNotif(`MISSION ADDED: ${name.toUpperCase()}`);
+}
+
+el('new-habit-name').addEventListener('keydown',e=>{if(e.key==='Enter')addHabit()});
+
+// ═══════════════════════ QUESTS ═══════════════════════
+function renderQuests(){
+  const list=el('quest-list');
+  list.innerHTML='';
+  const daysInMonth=new Date(NOW.getFullYear(),NOW.getMonth()+1,0).getDate();
+  const daysDone=NOW.getDate();
+  const daysLeft=daysInMonth-daysDone;
+  S.quests.forEach(q=>{
+    const pct=Math.min(100,Math.round((q.current/q.target)*100));
+    const expected=Math.round((daysDone/daysInMonth)*q.target);
+    const onTrack=q.current>=expected*0.85;
+    const perDay=daysLeft>0?Math.ceil((q.target-q.current)/daysLeft):0;
+    const card=document.createElement('div');
+    card.className='quest-card';
+    card.innerHTML=`
+      <div class="quest-head">
+        <div class="quest-name">${escHtml(q.name)}</div>
+        <div class="quest-status ${onTrack?'ok':'behind'}">${onTrack?'ON TRACK ✓':`+${perDay} ${q.unit}/DAY`}</div>
+      </div>
+      <div class="quest-meta">${q.current} / ${q.target} ${q.unit} — ${pct}% complete</div>
+      <div class="quest-track"><div class="quest-fill" style="width:${pct}%"></div></div>
+      <div class="quest-log-row">
+        <input class="px-input" id="qlog-${q.id}" type="number" placeholder="log today..." style="width:110px;font-size:7px;padding:7px 10px"/>
+        <button class="px-btn sm" onclick="logQuest(${q.id})">LOG +15XP</button>
+        <button class="px-btn sm r" onclick="removeQuest(${q.id})">✕</button>
+      </div>`;
+    list.appendChild(card);
+  });
+}
+
+function logQuest(id){
+  const val=parseFloat(el('qlog-'+id).value);
+  if(!val||val<=0) return;
+  const q=S.quests.find(x=>x.id===id);
+  if(!q) return;
+  q.current=Math.min(q.target,parseFloat((q.current+val).toFixed(2)));
+  if(q.current>=q.target){S.questsDone=(S.questsDone||0)+1;}
+  el('qlog-'+id).value='';
+  addXP(15,'QUEST PROGRESS! +15 XP');
+  saveS();renderQuests();checkAchievements();
+}
+
+function removeQuest(id){
+  S.quests=S.quests.filter(x=>x.id!==id);
+  saveS();renderQuests();
+}
+
+function addQuest(){
+  const name=el('new-q-name').value.trim();
+  const target=parseFloat(el('new-q-target').value);
+  const unit=el('new-q-unit').value.trim()||'units';
+  if(!name||!target||target<=0){showNotif('FILL IN ALL QUEST FIELDS!');return}
+  const id=Math.max(0,...S.quests.map(x=>x.id))+1;
+  S.quests.push({id,name,current:0,target,unit});
+  el('new-q-name').value='';el('new-q-target').value='';el('new-q-unit').value='';
+  addXP(0,'QUEST CREATED: '+name.toUpperCase());
+  saveS();renderQuests();
+}
+
+// ═══════════════════════ JOURNAL ═══════════════════════
+function saveJournal(){
+  const g=el('inp-gratitude').value.trim();
+  const r=el('inp-reminder').value.trim();
+  if(!g&&!r){showNotif('WRITE SOMETHING FIRST!');return}
+  S.journals[TODAY]={gratitude:g,reminder:r,date:NOW.toDateString()};
+  S.journalCount=(S.journalCount||0)+1;
+  el('inp-gratitude').value='';
+  el('inp-reminder').value='';
+  addXP(50,'JOURNAL SAVED! +50 XP');
+  saveS();
+  renderPastLogs();
+  checkAchievements();
+}
+
+function renderPastLogs(){
+  const area=el('past-logs');
+  area.innerHTML='';
+  const keys=Object.keys(S.journals).sort().reverse();
+  if(!keys.length) return;
+  const tag=document.createElement('div');
+  tag.innerHTML=`<div class="px-tag section-gap" style="margin-bottom:12px">▸ PAST LOGS</div>`;
+  area.appendChild(tag);
+  keys.slice(0,7).forEach(k=>{
+    const j=S.journals[k];
+    const entry=document.createElement('div');
+    entry.className='past-entry';
+    const isToday=k===TODAY;
+    entry.innerHTML=`
+      <div class="entry-date">${j.date||k}${isToday?' · TODAY':''}</div>
+      ${j.gratitude?`<div class="entry-section"><div class="entry-head">♥ GRATEFUL FOR</div><div class="entry-body">${escHtml(j.gratitude)}</div></div>`:''}
+      ${j.reminder?`<div class="entry-section"><div class="entry-head">✉ SENT TO TOMORROW-ME</div><div class="entry-body" style="color:var(--purple)">${escHtml(j.reminder)}</div></div>`:''}`;
+    area.appendChild(entry);
+  });
+}
+
+function renderJournalTomorrowMsg(){
+  const area=el('journal-tomorrow-msg');
+  area.innerHTML='';
+  const yest=new Date(NOW);yest.setDate(NOW.getDate()-1);
+  const yk=dayKey(yest);
+  const yj=S.journals[yk];
+  if(!yj||!yj.reminder) return;
+  area.innerHTML=`
+    <div style="margin-bottom:20px">
+      <div class="px-tag" style="margin-bottom:12px">▸ MESSAGE FROM YESTERDAY-YOU</div>
+      <div class="chat-wrap">
+        <div class="chat-row">
+          <div class="chat-avatar npc">☻</div>
+          <div class="chat-body">
+            <div class="chat-meta">YESTERDAY-YOU · ${yj.date||yk}</div>
+            <div class="bubble npc"><div class="bubble-text">${escHtml(yj.reminder)}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dismiss-row">
+        <button class="px-btn sm g" onclick="this.closest('div').parentElement.parentElement.style.opacity='.4'">GOT IT ✓</button>
+      </div>
+    </div>`;
+}
+
+function showYesterdayMessage(){
+  const area=el('msg-area');
+  area.innerHTML='';
+  const yest=new Date(NOW);yest.setDate(NOW.getDate()-1);
+  const yk=dayKey(yest);
+  const yj=S.journals[yk];
+  if(!yj||!yj.reminder) return;
+  area.innerHTML=`
+    <div id="today-msg-wrap" style="margin-bottom:20px">
+      <div class="chat-wrap">
+        <div class="chat-row">
+          <div class="chat-avatar npc">☻</div>
+          <div class="chat-body">
+            <div class="chat-meta">YESTERDAY-YOU · ${yj.date||yk}</div>
+            <div class="bubble npc"><div class="bubble-text">${escHtml(yj.reminder)}</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="dismiss-row">
+        <button class="px-btn sm g" onclick="el('today-msg-wrap').style.opacity='.4'">GOT IT ✓</button>
+      </div>
+    </div>`;
+}
+
+// ═══════════════════════ MOTIVATION ═══════════════════════
+function showMotivation(){
+  const area=el('motivation-area');
+  const msg=MOTIVATIONS[S.motivIdx%MOTIVATIONS.length];
+  area.innerHTML=`
+    <div style="border:3px solid var(--black);background:var(--yellow-bg);padding:12px 16px;box-shadow:3px 3px 0 var(--black);position:relative">
+      <div style="font-size:6px;color:var(--gray3);margin-bottom:6px;letter-spacing:.08em">TODAY'S NUDGE</div>
+      <div class="vt" style="font-size:19px;line-height:1.5;color:var(--black)">${msg}</div>
+      <button class="px-btn sm gray" onclick="nextMotivation()" style="position:absolute;top:10px;right:10px;font-size:12px;padding:4px 8px">↻</button>
+    </div>`;
+}
+
+function nextMotivation(){
+  S.motivIdx=(S.motivIdx||0)+1;
+  saveS();showMotivation();
+}
+
+// ═══════════════════════ RESCUE ═══════════════════════
+function openRescue(){
+  const area=el('rescue-area');
+  const done=S.habits.filter(h=>h.done&&h.done[TODAY]).length;
+  const total=S.habits.length;
+  const h=NOW.getHours();
+  let msg='';
+  const remaining=S.habits.filter(h=>!h.done||!h.done[TODAY]);
+  if(done>=total){
+    msg='ALL MISSIONS COMPLETE. YOU OWNED TODAY. CLOSE THIS AND REST.';
+  } else if(h<14){
+    msg=`${total-done} MISSION${total-done>1?'S':''} LEFT. IT'S STILL EARLY. PICK THE NEXT ONE AND DO IT NOW.`;
+  } else if(h<19){
+    msg=`AFTERNOON CHECK-IN: ${done}/${total} DONE. TOP PRIORITY: ${remaining[0]?remaining[0].name.toUpperCase():'NOTHING LEFT!'}. GO.`;
+  } else {
+    msg=`LATE BUT NOT DONE. PICK ONE. JUST ONE. ${remaining[0]?remaining[0].name.toUpperCase():'...'} — EVEN 10 MINUTES COUNTS.`;
+  }
+  area.innerHTML=`
+    <div class="rescue-panel">
+      <div class="rescue-title">⚡ RESCUE MODE</div>
+      <div class="rescue-body">${msg}</div>
+    </div>`;
+}
+
+// ═══════════════════════ STATS ═══════════════════════
+function renderStats(){
+  const done=S.habits.filter(h=>h.done&&h.done[TODAY]).length;
+  const total=S.habits.length;
+  const lv=Math.floor(S.xp/100)+1;
+  const jc=Object.keys(S.journals).length;
+  el('stat-grid').innerHTML=`
+    <div class="stat-box"><div class="stat-num">${S.streak||0}</div><div class="stat-lbl">STREAK</div></div>
+    <div class="stat-box"><div class="stat-num">${done}/${total}</div><div class="stat-lbl">TODAY</div></div>
+    <div class="stat-box"><div class="stat-num">${S.xp}</div><div class="stat-lbl">TOTAL XP</div></div>
+    <div class="stat-box"><div class="stat-num">${lv}</div><div class="stat-lbl">LEVEL</div></div>
+    <div class="stat-box"><div class="stat-num">${jc}</div><div class="stat-lbl">LOGS</div></div>
+    <div class="stat-box"><div class="stat-num">${S.quests.length}</div><div class="stat-lbl">QUESTS</div></div>`;
+}
+
+function renderWeek(){
+  const wrap=el('week-chart');
+  wrap.innerHTML='';
+  const bars=document.createElement('div');bars.className='week-bars';
+  const labels=document.createElement('div');labels.className='week-days';
+  const weekKeys=getWeekKeys();
+  weekKeys.forEach((k,i)=>{
+    const dayDone=S.habits.filter(h=>h.done&&h.done[k]).length;
+    const pct=S.habits.length?Math.round((dayDone/S.habits.length)*100):0;
+    const h=Math.max(4,Math.round((pct/100)*72));
+    const isToday=k===TODAY;
+    const d=new Date(NOW);d.setDate(NOW.getDate()-DOW+i);
+    const bar=document.createElement('div');
+    bar.className='week-bar'+(isToday?' today':pct>0?' has':'');
+    bar.style.height=h+'px';
+    bars.appendChild(bar);
+    const lbl=document.createElement('div');
+    lbl.className='week-day';
+    lbl.textContent=DAYS_SHORT[d.getDay()][0];
+    labels.appendChild(lbl);
+  });
+  wrap.appendChild(bars);wrap.appendChild(labels);
+}
+
+function renderAchievements(){
+  const grid=el('ach-grid');
+  grid.innerHTML='';
+  const stats={
+    streak:S.streak||0,
+    totalDone:S.totalDone||0,
+    journalCount:S.journalCount||0,
+    xp:S.xp||0,
+    questsDone:S.questsDone||0,
+  };
+  ACHIEVEMENTS.forEach(a=>{
+    const unlocked=a.check(stats);
+    if(unlocked&&!S.unlockedAch.includes(a.id)){
+      S.unlockedAch.push(a.id);saveS();
+    }
+    const box=document.createElement('div');
+    box.className='ach-box '+(unlocked?'unlocked':'locked');
+    box.innerHTML=`<span class="ach-icon">${a.icon}</span><div class="ach-name">${a.name}</div>`;
+    box.title=a.desc;
+    grid.appendChild(box);
+  });
+}
+
+// ═══════════════════════ ACHIEVEMENTS CHECK ═══════════════════════
+function checkAchievements(){
+  const stats={
+    streak:S.streak||0,
+    totalDone:S.totalDone||0,
+    journalCount:S.journalCount||0,
+    xp:S.xp||0,
+    questsDone:S.questsDone||0,
+  };
+  ACHIEVEMENTS.forEach(a=>{
+    if(!S.unlockedAch.includes(a.id)&&a.check(stats)){
+      S.unlockedAch.push(a.id);
+      saveS();
+      showNotif(`ACHIEVEMENT UNLOCKED: ${a.name}! ${a.icon}`);
+    }
+  });
+}
+
+// ═══════════════════════ UTILS ═══════════════════════
+function escHtml(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;');
+}
+
+// ═══════════════════════ BOOT ═══════════════════════
+(function boot(){
+  const saved=ls('ql_current_user');
+  if(saved){
+    U=saved;
+    loadState();
+    startGame();
+  }
+})();
+</script>
+</body>
+</html>
